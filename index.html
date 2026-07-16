@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบจองห้องประชุม</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f0f4f8;min-height:100vh}
+.header{background:linear-gradient(135deg,#1a3a5c,#2563eb);color:white;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.header h1{font-size:18px;font-weight:600}
+.header-user{display:flex;align-items:center;gap:12px;font-size:13px}
+.btn-logout{background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+.btn-logout:hover{background:rgba(255,255,255,.3)}
+.view{display:none}.view.active{display:block}
+.center-wrap{display:flex;justify-content:center;align-items:center;min-height:calc(100vh - 56px);padding:24px}
+.card{background:white;border-radius:12px;padding:36px;box-shadow:0 4px 20px rgba(0,0,0,.1);width:100%;max-width:420px}
+.logo{text-align:center;margin-bottom:24px}
+.logo-icon{font-size:52px}
+.logo h2{font-size:22px;color:#1a3a5c;margin-top:8px;font-weight:700}
+.logo p{color:#64748b;font-size:13px;margin-top:4px}
+.btn{padding:11px 22px;border:none;border-radius:8px;cursor:pointer;font-size:15px;font-weight:500;transition:all .2s;width:100%;margin-top:10px;font-family:inherit}
+.btn-primary{background:#2563eb;color:white}.btn-primary:hover{background:#1d4ed8}
+.btn-success{background:#16a34a;color:white}.btn-success:hover{background:#15803d}
+.btn-danger{background:#dc2626;color:white}.btn-danger:hover{background:#b91c1c}
+.btn-warning{background:#f59e0b;color:white}.btn-warning:hover{background:#d97706}
+.btn-outline{background:white;color:#2563eb;border:2px solid #2563eb}.btn-outline:hover{background:#eff6ff}
+.btn-gray{background:#6b7280;color:white}.btn-gray:hover{background:#4b5563}
+.btn-sm{padding:5px 12px;font-size:12px;width:auto;margin-top:0;border-radius:6px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;color:#374151;margin-bottom:5px;font-weight:500}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;outline:none;transition:border .2s;font-family:inherit}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.form-group textarea{min-height:72px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.alert{padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px}
+.alert-error{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.alert-success{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.link{color:#2563eb;cursor:pointer;text-decoration:underline;font-size:13px}
+.text-center{text-align:center}.mt-8{margin-top:8px}.mt-16{margin-top:16px}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.choice-card{border:2px solid #e2e8f0;border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;transition:all .2s}
+.choice-card:hover{border-color:#2563eb;background:#eff6ff;transform:translateY(-2px)}
+.choice-card .icon{font-size:38px;margin-bottom:10px}
+.choice-card h3{font-size:15px;color:#1a3a5c;font-weight:600}
+.choice-card p{font-size:12px;color:#64748b;margin-top:4px}
+.dashboard{max-width:1100px;margin:0 auto;padding:24px}
+.dash-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.dash-title h2{font-size:20px;color:#1a3a5c;font-weight:700}
+.dash-title p{color:#64748b;font-size:13px;margin-top:2px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.stat-card{background:white;border-radius:10px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat-num{font-size:30px;font-weight:700;color:#1a3a5c}
+.stat-label{color:#64748b;font-size:13px;margin-top:2px}
+.stat-blue{border-left:4px solid #2563eb}.stat-yellow{border-left:4px solid #f59e0b}
+.stat-green{border-left:4px solid #16a34a}.stat-red{border-left:4px solid #dc2626}
+.rooms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:20px}
+.room-card{background:white;border-radius:10px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-top:4px solid #2563eb}
+.room-card h3{font-size:15px;color:#1a3a5c;font-weight:600;margin-bottom:6px}
+.room-meta{font-size:12px;color:#64748b;margin-bottom:4px}
+.room-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tag{background:#eff6ff;color:#2563eb;padding:3px 8px;border-radius:20px;font-size:12px}
+.table-wrap{background:white;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);overflow:hidden;margin-bottom:20px}
+.table-head{padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.table-head h3{font-size:15px;color:#1a3a5c;font-weight:600}
+table{width:100%;border-collapse:collapse}
+thead th{background:#f8fafc;padding:10px 14px;text-align:left;font-size:12px;color:#64748b;font-weight:600;border-bottom:1px solid #e2e8f0}
+tbody td{padding:10px 14px;font-size:13px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tbody tr:hover{background:#f8fafc}
+tbody tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-pending{background:#fef3c7;color:#d97706}
+.badge-approved{background:#dcfce7;color:#16a34a}
+.badge-rejected{background:#fee2e2;color:#dc2626}
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap}
+.filter-bar input,.filter-bar select{padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;font-family:inherit}
+.filter-bar input:focus,.filter-bar select:focus{border-color:#2563eb}
+.empty-state{text-align:center;padding:40px 24px;color:#94a3b8}
+.empty-icon{font-size:44px;margin-bottom:10px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;justify-content:center;align-items:flex-start;padding:24px;overflow-y:auto}
+.modal-overlay.active{display:flex}
+.modal{background:white;border-radius:12px;padding:28px;width:100%;max-width:540px;margin:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-header h3{font-size:17px;color:#1a3a5c;font-weight:700}
+.btn-close{background:none;border:none;font-size:20px;cursor:pointer;color:#94a3b8;line-height:1}
+.btn-close:hover{color:#374151}
+.detail-row{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+.detail-label{color:#64748b;min-width:120px;font-weight:500}
+.detail-value{color:#1e293b;flex:1}
+@media(max-width:600px){
+  .choice-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  table{font-size:12px}thead th,tbody td{padding:7px 8px}
+  .filter-bar{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<!-- HEADER -->
+<div class="header" id="mainHeader" style="display:none">
+  <h1>🏢 ระบบจองห้องประชุม</h1>
+  <div class="header-user">
+    <span id="headerUserName"></span>
+    <button class="btn-logout" style="background:rgba(255,255,255,.1);margin-right:4px" onclick="openModal('modalSettings')">⚙️</button>
+    <button class="btn-logout" onclick="logout()">ออกจากระบบ</button>
+  </div>
+</div>
+
+<!-- VIEW: WELCOME -->
+<div class="view active" id="view-welcome">
+  <div class="center-wrap">
+    <div class="card">
+      <div class="logo">
+        <div class="logo-icon">🏢</div>
+        <h2>ระบบจองห้องประชุม</h2>
+        <p>กรุณาเลือกประเภทผู้ใช้งาน</p>
+      </div>
+      <div class="choice-grid">
+        <div class="choice-card" onclick="showView('view-user-login')">
+          <div class="icon">👤</div>
+          <h3>ผู้ใช้งานทั่วไป</h3>
+          <p>จองห้องประชุม</p>
+        </div>
+        <div class="choice-card" onclick="showView('view-admin-login')">
+          <div class="icon">🛡️</div>
+          <h3>ผู้ดูแลระบบ</h3>
+          <p>จัดการการจอง</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: USER LOGIN -->
+<div class="view" id="view-user-login">
+  <div class="center-wrap">
+    <div class="card">
+      <div class="logo">
+        <div class="logo-icon">👤</div>
+        <h2>เข้าสู่ระบบ</h2>
+        <p>สำหรับผู้ใช้งานทั่วไป</p>
+      </div>
+      <div id="userLoginAlert"></div>
+      <div class="form-group"><label>ชื่อผู้ใช้งาน</label>
+        <input type="text" id="ulUsername" placeholder="กรอกชื่อผู้ใช้งาน"></div>
+      <div class="form-group"><label>รหัสผ่าน</label>
+        <input type="password" id="ulPassword" placeholder="กรอกรหัสผ่าน" onkeydown="if(event.key==='Enter')userLogin()"></div>
+      <button class="btn btn-primary" onclick="userLogin()">เข้าสู่ระบบ</button>
+      <div class="text-center mt-16">
+        ยังไม่มีบัญชี? <span class="link" onclick="showView('view-register')">ลงทะเบียน</span>
+        &nbsp;|&nbsp; <span class="link" onclick="showView('view-welcome')">ย้อนกลับ</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: ADMIN LOGIN -->
+<div class="view" id="view-admin-login">
+  <div class="center-wrap">
+    <div class="card">
+      <div class="logo">
+        <div class="logo-icon">🛡️</div>
+        <h2>เข้าสู่ระบบผู้ดูแล</h2>
+        <p>สำหรับผู้ดูแลรับเรื่องการจอง</p>
+      </div>
+      <div id="adminLoginAlert"></div>
+      <div class="form-group"><label>รหัสเข้าใช้งาน</label>
+        <input type="password" id="alCode" placeholder="กรอกรหัสเข้าใช้งาน" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+      <button class="btn btn-primary" onclick="adminLogin()">เข้าสู่ระบบ</button>
+      <div class="text-center mt-16">
+        <span class="link" onclick="showView('view-welcome')">ย้อนกลับ</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: REGISTER -->
+<div class="view" id="view-register">
+  <div class="center-wrap" style="align-items:flex-start;padding-top:32px">
+    <div class="card" style="max-width:480px">
+      <div class="logo">
+        <div class="logo-icon">📝</div>
+        <h2>ลงทะเบียน</h2>
+        <p>สร้างบัญชีสำหรับจองห้องประชุม</p>
+      </div>
+      <div id="registerAlert"></div>
+      <div class="form-row">
+        <div class="form-group"><label>ชื่อผู้ใช้งาน *</label>
+          <input type="text" id="regUsername" placeholder="ตัวอักษรและตัวเลข"></div>
+        <div class="form-group"><label>รหัสผ่าน *</label>
+          <input type="password" id="regPassword" placeholder="อย่างน้อย 6 ตัวอักษร"></div>
+      </div>
+      <div class="form-group"><label>ชื่อ-นามสกุล *</label>
+        <input type="text" id="regName" placeholder="ชื่อ นามสกุล"></div>
+      <div class="form-row">
+        <div class="form-group"><label>หน่วยงาน/ฝ่าย *</label>
+          <input type="text" id="regDept" placeholder="ชื่อหน่วยงาน"></div>
+        <div class="form-group"><label>เบอร์โทรศัพท์</label>
+          <input type="text" id="regPhone" placeholder="0xx-xxx-xxxx"></div>
+      </div>
+      <button class="btn btn-success" onclick="register()">ลงทะเบียน</button>
+      <div class="text-center mt-16">
+        มีบัญชีแล้ว? <span class="link" onclick="showView('view-user-login')">เข้าสู่ระบบ</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: USER DASHBOARD -->
+<div class="view" id="view-user-dash">
+  <div class="dashboard">
+    <div class="dash-header">
+      <div class="dash-title">
+        <h2>ยินดีต้อนรับ, <span id="udWelcomeName"></span></h2>
+        <p>จองและติดตามสถานะการจองห้องประชุม</p>
+      </div>
+      <button class="btn btn-primary" style="width:auto" onclick="openBookingModal()">+ จองห้องประชุม</button>
+    </div>
+    <!-- Rooms -->
+    <div class="table-head" style="background:white;border-radius:10px 10px 0 0;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+      <h3>🏛️ ห้องประชุมที่มีให้บริการ</h3>
+    </div>
+    <div class="rooms-grid" id="udRoomsGrid" style="margin-top:0;border-radius:0 0 10px 10px"></div>
+    <!-- My Bookings -->
+    <div class="table-wrap">
+      <div class="table-head">
+        <h3>📋 การจองของฉัน</h3>
+        <div class="filter-bar">
+          <select id="udFilterStatus" onchange="renderUserBookings()">
+            <option value="">ทุกสถานะ</option>
+            <option value="pending">รออนุมัติ</option>
+            <option value="approved">อนุมัติแล้ว</option>
+            <option value="rejected">ปฏิเสธ</option>
+          </select>
+        </div>
+      </div>
+      <div id="udBookingsTable"></div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: ADMIN DASHBOARD -->
+<div class="view" id="view-admin-dash">
+  <div class="dashboard">
+    <div class="dash-header">
+      <div class="dash-title">
+        <h2>แผงควบคุมผู้ดูแล</h2>
+        <p>จัดการและอนุมัติคำขอจองห้องประชุม</p>
+      </div>
+    </div>
+    <!-- Stats -->
+    <div class="stats-grid" id="adminStats"></div>
+    <!-- Bookings Table -->
+    <div class="table-wrap">
+      <div class="table-head">
+        <h3>📋 คำขอจองทั้งหมด</h3>
+        <div class="filter-bar">
+          <input type="date" id="adFilterDate" onchange="renderAdminBookings()" placeholder="กรองตามวันที่">
+          <select id="adFilterRoom" onchange="renderAdminBookings()">
+            <option value="">ทุกห้อง</option>
+            <option value="room1">ห้องประชุม 1</option>
+            <option value="room2">ห้องประชุม 2</option>
+            <option value="room3">ห้องสัมมนา</option>
+          </select>
+          <select id="adFilterStatus" onchange="renderAdminBookings()">
+            <option value="">ทุกสถานะ</option>
+            <option value="pending">รออนุมัติ</option>
+            <option value="approved">อนุมัติแล้ว</option>
+            <option value="rejected">ปฏิเสธ</option>
+          </select>
+        </div>
+      </div>
+      <div id="adminBookingsTable"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BOOKING FORM -->
+<div class="modal-overlay" id="modalBooking">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📅 จองห้องประชุม</h3>
+      <button class="btn-close" onclick="closeModal('modalBooking')">✕</button>
+    </div>
+    <div id="bookingAlert"></div>
+    <div class="form-group"><label>ชื่อการประชุม / วัตถุประสงค์ *</label>
+      <input type="text" id="bkPurpose" placeholder="เช่น ประชุมทีม, อบรม, สัมมนา"></div>
+    <div class="form-group"><label>เลือกห้องประชุม *</label>
+      <select id="bkRoom">
+        <option value="">-- เลือกห้อง --</option>
+        <option value="room1">ห้องประชุม 1 (ชั้น 2) - 10 ที่นั่ง</option>
+        <option value="room2">ห้องประชุม 2 (ชั้น 3) - 20 ที่นั่ง</option>
+        <option value="room3">ห้องสัมมนา (ชั้น 4) - 50 ที่นั่ง</option>
+      </select></div>
+    <div class="form-row">
+      <div class="form-group"><label>วันที่จอง *</label>
+        <input type="date" id="bkDate"></div>
+      <div class="form-group"><label>จำนวนผู้เข้าร่วม *</label>
+        <input type="number" id="bkAttendees" min="1" placeholder="จำนวนคน"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>เวลาเริ่ม *</label>
+        <input type="time" id="bkStart"></div>
+      <div class="form-group"><label>เวลาสิ้นสุด *</label>
+        <input type="time" id="bkEnd"></div>
+    </div>
+    <div class="form-group"><label>หมายเหตุเพิ่มเติม</label>
+      <textarea id="bkNote" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-primary" style="margin-top:0" onclick="submitBooking()">ส่งคำขอจอง</button>
+      <button class="btn btn-gray" style="margin-top:0" onclick="closeModal('modalBooking')">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BOOKING DETAIL (Admin) -->
+<div class="modal-overlay" id="modalDetail">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📋 รายละเอียดการจอง</h3>
+      <button class="btn-close" onclick="closeModal('modalDetail')">✕</button>
+    </div>
+    <div id="detailContent"></div>
+    <div id="detailAdminNote" class="form-group" style="margin-top:14px">
+      <label>หมายเหตุผู้ดูแล (ถ้าปฏิเสธ)</label>
+      <textarea id="adminNoteInput" placeholder="ระบุเหตุผลที่ปฏิเสธ (ถ้ามี)"></textarea>
+    </div>
+    <div id="detailActions" style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"></div>
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;justify-content:center;align-items:center;flex-direction:column">
+  <div style="background:white;border-radius:12px;padding:28px 48px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.2)">
+    <div style="font-size:32px;margin-bottom:10px">⏳</div>
+    <div id="loadingText" style="font-size:14px;color:#374151;font-weight:500">กำลังโหลด...</div>
+  </div>
+</div>
+
+<!-- MODAL: SETTINGS -->
+<div class="modal-overlay" id="modalSettings">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <h3>⚙️ ตั้งค่าการเชื่อมต่อ Google Sheets</h3>
+      <button class="btn-close" onclick="closeModal('modalSettings')">✕</button>
+    </div>
+    <div id="settingsAlert"></div>
+    <p style="font-size:13px;color:#64748b;margin-bottom:14px;line-height:1.6">
+      วาง <b>Web App URL</b> จาก Google Apps Script เพื่อให้ระบบบันทึกข้อมูลลง Google Sheet
+    </p>
+    <div class="form-group">
+      <label>Google Apps Script Web App URL</label>
+      <input type="url" id="settingsApiUrl" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;font-size:12px;color:#1e40af;margin-bottom:14px;line-height:1.7">
+      <b>วิธีตั้งค่า Google Apps Script:</b><br>
+      1. เปิด Google Sheet ใหม่ → Extensions → Apps Script<br>
+      2. วางโค้ดจากไฟล์ <code style="background:#dbeafe;padding:1px 4px;border-radius:3px">Code.gs</code> แทนโค้ดเดิม แล้วบันทึก<br>
+      3. Deploy → New deployment → <b>Web App</b><br>
+      4. Execute as: <b>Me</b> | Who has access: <b>Anyone</b><br>
+      5. คลิก Deploy แล้ว Copy Web App URL มาวางด้านบน
+    </div>
+    <div id="settingsStatus" style="font-size:13px;color:#64748b;margin-bottom:12px"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" style="margin-top:0" onclick="saveSettings()">💾 บันทึก</button>
+      <button class="btn btn-outline" style="margin-top:0" onclick="testConnection()">🔌 ทดสอบการเชื่อมต่อ</button>
+      <button class="btn btn-gray" style="margin-top:0" onclick="closeModal('modalSettings')">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Constants ───────────────────────────────────────────────────────────────
+const ADMIN_CODE = 'dtiadminsau';
+const ROOMS = {
+  room1:{id:'room1',name:'ห้องประชุม 1',floor:'ชั้น 2',capacity:10,tags:['โปรเจคเตอร์','ไวท์บอร์ด','เครื่องปรับอากาศ']},
+  room2:{id:'room2',name:'ห้องประชุม 2',floor:'ชั้น 3',capacity:20,tags:['โปรเจคเตอร์','ไวท์บอร์ด','Video Conference','เครื่องปรับอากาศ']},
+  room3:{id:'room3',name:'ห้องสัมมนา',floor:'ชั้น 4',capacity:50,tags:['โปรเจคเตอร์','เวที','ไมโครโฟน','เครื่องปรับอากาศ']}
+};
+
+// ─── Google Sheets API config ─────────────────────────────────────────────────
+let API_URL = localStorage.getItem('rmb_api_url') || '';
+const getSession  = () => JSON.parse(localStorage.getItem('rmb_session') || 'null');
+const saveSession = d  => localStorage.setItem('rmb_session', JSON.stringify(d));
+
+// ─── Loading overlay ──────────────────────────────────────────────────────────
+function showLoading(msg) {
+  document.getElementById('loadingText').textContent = msg || 'กำลังโหลด...';
+  document.getElementById('loadingOverlay').style.display = 'flex';
+}
+function hideLoading() { document.getElementById('loadingOverlay').style.display = 'none'; }
+
+// ─── API helper (POST → Google Apps Script) ───────────────────────────────────
+async function callApi(action, payload = {}) {
+  if (!API_URL) {
+    openModal('modalSettings');
+    throw new Error('กรุณาตั้งค่า Google Apps Script URL ก่อนใช้งาน');
+  }
+  const res = await fetch(API_URL, {
+    method:'POST', redirect:'follow',
+    headers:{'Content-Type':'text/plain'},
+    body: JSON.stringify({ action, ...payload })
+  });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'เกิดข้อผิดพลาดจาก API');
+  return data;
+}
+
+// ─── Utilities ────────────────────────────────────────────────────────────────
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const fmtDate = d => { if(!d) return '-'; const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y}`; };
+const thaiStatus = s => ({pending:'รออนุมัติ',approved:'อนุมัติแล้ว',rejected:'ปฏิเสธ'})[s]||s;
+const badgeClass = s => ({pending:'badge-pending',approved:'badge-approved',rejected:'badge-rejected'})[s]||'';
+function showAlert(id, msg, type='error') {
+  document.getElementById(id).innerHTML = msg ? `<div class="alert alert-${type}">${msg}</div>` : '';
+}
+
+// ─── Settings ─────────────────────────────────────────────────────────────────
+function saveSettings() {
+  const url = document.getElementById('settingsApiUrl').value.trim();
+  if (!url) return showAlert('settingsAlert','กรุณาใส่ URL ก่อน');
+  if (!url.startsWith('https://')) return showAlert('settingsAlert','URL ไม่ถูกต้อง');
+  API_URL = url; localStorage.setItem('rmb_api_url', url);
+  showAlert('settingsAlert','✅ บันทึกสำเร็จ! ลองเชื่อมต่อได้เลย','success');
+}
+async function testConnection() {
+  const url = document.getElementById('settingsApiUrl').value.trim();
+  if (!url) return showAlert('settingsAlert','กรุณาใส่ URL ก่อน');
+  const st = document.getElementById('settingsStatus');
+  st.textContent='🔄 กำลังทดสอบ...'; st.style.color='#64748b';
+  try {
+    const res = await fetch(url,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'getUsers'})});
+    const d = await res.json();
+    if(d.ok!==undefined){st.textContent='✅ เชื่อมต่อสำเร็จ!';st.style.color='#16a34a';}
+    else throw new Error(d.error);
+  } catch(e){st.textContent='❌ '+e.message;st.style.color='#dc2626';}
+}
+
+// ─── View management ──────────────────────────────────────────────────────────
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const sess = getSession();
+  const dash = ['view-user-dash','view-admin-dash'].includes(id);
+  document.getElementById('mainHeader').style.display = dash ? 'flex' : 'none';
+  if (sess) document.getElementById('headerUserName').textContent =
+    sess.role==='admin' ? '🛡️ ผู้ดูแลระบบ' : `👤 ${sess.name}`;
+}
+function openModal(id)  { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+// ─── Auth: Register ───────────────────────────────────────────────────────────
+async function register() {
+  const username = document.getElementById('regUsername').value.trim();
+  const password = document.getElementById('regPassword').value.trim();
+  const name     = document.getElementById('regName').value.trim();
+  const dept     = document.getElementById('regDept').value.trim();
+  const phone    = document.getElementById('regPhone').value.trim();
+  if (!username||!password||!name||!dept) return showAlert('registerAlert','กรุณากรอกข้อมูลที่จำเป็น (*)');
+  if (password.length < 6) return showAlert('registerAlert','รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
+  if (!/^[a-zA-Z0-9_]+$/.test(username)) return showAlert('registerAlert','ชื่อผู้ใช้งานใช้ได้เฉพาะตัวอักษร ตัวเลข และ _ เท่านั้น');
+  try {
+    showLoading('กำลังตรวจสอบชื่อผู้ใช้...');
+    const users = (await callApi('getUsers')).data || [];
+    if (users.find(u => u.username.toLowerCase()===username.toLowerCase())) {
+      hideLoading(); return showAlert('registerAlert','ชื่อผู้ใช้งานนี้มีอยู่แล้ว กรุณาใช้ชื่ออื่น');
+    }
+    showLoading('กำลังบันทึกข้อมูล...');
+    await callApi('addUser',{row:{id:uid(),username,password,name,dept,phone,createdAt:new Date().toISOString()}});
+    hideLoading();
+    showAlert('registerAlert','✅ ลงทะเบียนสำเร็จ! กรุณาเข้าสู่ระบบ','success');
+    setTimeout(()=>{ showAlert('registerAlert',''); showView('view-user-login'); }, 1800);
+  } catch(e) { hideLoading(); showAlert('registerAlert','❌ '+e.message); }
+}
+
+// ─── Auth: User Login ─────────────────────────────────────────────────────────
+async function userLogin() {
+  const username = document.getElementById('ulUsername').value.trim();
+  const password = document.getElementById('ulPassword').value.trim();
+  if (!username||!password) return showAlert('userLoginAlert','กรุณากรอกข้อมูลให้ครบ');
+  try {
+    showLoading('กำลังตรวจสอบ...');
+    const users = (await callApi('getUsers')).data || [];
+    const user = users.find(u=>u.username.toLowerCase()===username.toLowerCase()&&u.password===password);
+    hideLoading();
+    if (!user) return showAlert('userLoginAlert','ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง');
+    saveSession({userId:user.id,role:'user',name:user.name,dept:user.dept});
+    showAlert('userLoginAlert','');
+    document.getElementById('ulUsername').value='';
+    document.getElementById('ulPassword').value='';
+    enterUserDash();
+  } catch(e) { hideLoading(); showAlert('userLoginAlert','❌ '+e.message); }
+}
+
+// ─── Auth: Admin Login ────────────────────────────────────────────────────────
+function adminLogin() {
+  const code = document.getElementById('alCode').value.trim();
+  if (code!==ADMIN_CODE) return showAlert('adminLoginAlert','รหัสเข้าใช้งานไม่ถูกต้อง');
+  saveSession({role:'admin',name:'ผู้ดูแลระบบ'});
+  showAlert('adminLoginAlert','');
+  document.getElementById('alCode').value='';
+  enterAdminDash();
+}
+
+// ─── Logout ───────────────────────────────────────────────────────────────────
+function logout() {
+  saveSession(null);
+  showView('view-welcome');
+}
+
+// ─── User Dashboard ───────────────────────────────────────────────────────────
+async function enterUserDash() {
+  showView('view-user-dash');
+  document.getElementById('udWelcomeName').textContent = getSession().name;
+  renderRooms();
+  await refreshUserBookings();
+}
+
+function renderRooms() {
+  document.getElementById('udRoomsGrid').innerHTML = Object.values(ROOMS).map(r => `
+    <div class="room-card">
+      <h3>🏛️ ${r.name}</h3>
+      <div class="room-meta">📍 ${r.floor} &nbsp;|&nbsp; 👥 รองรับ ${r.capacity} ที่นั่ง</div>
+      <div class="room-tags">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <button class="btn btn-primary btn-sm" onclick="openBookingModal('${r.id}')">จองห้องนี้</button>
+    </div>`).join('');
+}
+
+let _cachedBookings = []; // local cache for overlap check + filter
+
+async function refreshUserBookings() {
+  const sess = getSession(); if (!sess) return;
+  try {
+    showLoading('กำลังโหลดรายการจอง...');
+    _cachedBookings = (await callApi('getBookings')).data || [];
+    hideLoading();
+    renderUserBookingsTable();
+  } catch(e) {
+    hideLoading();
+    document.getElementById('udBookingsTable').innerHTML=
+      `<div class="empty-state"><div class="empty-icon">❌</div><p>${e.message}</p></div>`;
+  }
+}
+
+function renderUserBookings() { refreshUserBookings(); } // called by filter change
+
+function renderUserBookingsTable() {
+  const sess = getSession(); if (!sess) return;
+  const filter = document.getElementById('udFilterStatus')?.value || '';
+  let list = _cachedBookings.filter(b=>b.userId===sess.userId);
+  if (filter) list = list.filter(b=>b.status===filter);
+  list.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const el = document.getElementById('udBookingsTable');
+  if (!list.length) { el.innerHTML=`<div class="empty-state"><div class="empty-icon">📭</div><p>ยังไม่มีการจอง</p></div>`; return; }
+  el.innerHTML=`<table><thead><tr>
+    <th>วันที่จอง</th><th>ห้องประชุม</th><th>ช่วงเวลา</th><th>วัตถุประสงค์</th><th>สถานะ</th><th>หมายเหตุ</th>
+  </tr></thead><tbody>${list.map(b=>`<tr>
+    <td>${fmtDate(b.date)}</td><td>${ROOMS[b.roomId]?.name||b.roomId}</td>
+    <td>${b.startTime} – ${b.endTime}</td><td>${b.purpose}</td>
+    <td><span class="badge ${badgeClass(b.status)}">${thaiStatus(b.status)}</span></td>
+    <td style="color:#64748b;font-size:12px">${b.adminNote||'-'}</td>
+  </tr>`).join('')}</tbody></table>`;
+}
+
+// ─── Booking Modal ────────────────────────────────────────────────────────────
+function openBookingModal(roomId) {
+  showAlert('bookingAlert','');
+  ['bkPurpose','bkRoom','bkDate','bkAttendees','bkStart','bkEnd','bkNote'].forEach(id=>{
+    document.getElementById(id).value = id==='bkRoom' ? (roomId||'') : '';
+  });
+  document.getElementById('bkDate').min = new Date().toISOString().split('T')[0];
+  openModal('modalBooking');
+}
+
+async function submitBooking() {
+  const sess=getSession(); if(!sess) return;
+  const purpose=document.getElementById('bkPurpose').value.trim();
+  const roomId=document.getElementById('bkRoom').value;
+  const date=document.getElementById('bkDate').value;
+  const attendees=document.getElementById('bkAttendees').value;
+  const start=document.getElementById('bkStart').value;
+  const end=document.getElementById('bkEnd').value;
+  const note=document.getElementById('bkNote').value.trim();
+  if(!purpose||!roomId||!date||!attendees||!start||!end)
+    return showAlert('bookingAlert','กรุณากรอกข้อมูลที่จำเป็นให้ครบ');
+  if(start>=end) return showAlert('bookingAlert','เวลาสิ้นสุดต้องมากกว่าเวลาเริ่ม');
+  const cap=ROOMS[roomId]?.capacity||0;
+  if(parseInt(attendees)>cap) return showAlert('bookingAlert',`จำนวนผู้เข้าร่วม (${attendees}) เกินความจุห้อง (${cap} ที่นั่ง)`);
+  // ตรวจสอบเวลาซ้อนทับจาก cache
+  const conflict=_cachedBookings.find(b=>b.roomId===roomId&&b.date===date&&b.status!=='rejected'&&!(end<=b.startTime||start>=b.endTime));
+  if(conflict) return showAlert('bookingAlert',`ช่วงเวลานี้มีการจองอยู่แล้ว (${conflict.startTime}–${conflict.endTime})`);
+  try {
+    showLoading('กำลังส่งคำขอ...');
+    const booking={id:uid(),userId:sess.userId,userName:sess.name,userDept:sess.dept,
+      roomId,roomName:ROOMS[roomId].name,date,startTime:start,endTime:end,
+      purpose,attendees:parseInt(attendees),note,status:'pending',
+      createdAt:new Date().toISOString(),adminNote:''};
+    await callApi('addBooking',{row:booking});
+    _cachedBookings.push(booking);
+    hideLoading(); closeModal('modalBooking');
+    renderUserBookingsTable();
+    showAlert('bookingAlert','');
+    alert('✅ ส่งคำขอจองเรียบร้อย! กรุณารอการอนุมัติจากผู้ดูแล');
+  } catch(e){ hideLoading(); showAlert('bookingAlert','❌ '+e.message); }
+}
+// ─── Admin Dashboard ──────────────────────────────────────────────────────────
+async function enterAdminDash() {
+  showView('view-admin-dash');
+  await refreshAdminBookings();
+}
+
+let _adminBookings = [];
+
+async function refreshAdminBookings() {
+  try {
+    showLoading('กำลังโหลดข้อมูล...');
+    _adminBookings = (await callApi('getBookings')).data || [];
+    hideLoading();
+    renderAdminStats();
+    renderAdminBookings();
+  } catch(e) {
+    hideLoading();
+    document.getElementById('adminBookingsTable').innerHTML=
+      `<div class="empty-state"><div class="empty-icon">❌</div><p>${e.message}</p></div>`;
+  }
+}
+
+function renderAdminStats() {
+  const all=_adminBookings;
+  const p=all.filter(b=>b.status==='pending').length;
+  const a=all.filter(b=>b.status==='approved').length;
+  const r=all.filter(b=>b.status==='rejected').length;
+  document.getElementById('adminStats').innerHTML=`
+    <div class="stat-card stat-blue"><div class="stat-num">${all.length}</div><div class="stat-label">คำขอทั้งหมด</div></div>
+    <div class="stat-card stat-yellow"><div class="stat-num">${p}</div><div class="stat-label">รออนุมัติ</div></div>
+    <div class="stat-card stat-green"><div class="stat-num">${a}</div><div class="stat-label">อนุมัติแล้ว</div></div>
+    <div class="stat-card stat-red"><div class="stat-num">${r}</div><div class="stat-label">ปฏิเสธ</div></div>`;
+}
+
+function renderAdminBookings() {
+  const fd=document.getElementById('adFilterDate')?.value||'';
+  const fr=document.getElementById('adFilterRoom')?.value||'';
+  const fs=document.getElementById('adFilterStatus')?.value||'';
+  let list=_adminBookings;
+  if(fd) list=list.filter(b=>b.date===fd);
+  if(fr) list=list.filter(b=>b.roomId===fr);
+  if(fs) list=list.filter(b=>b.status===fs);
+  list=list.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const el=document.getElementById('adminBookingsTable');
+  if(!list.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">📭</div><p>ไม่พบรายการ</p></div>`;return;}
+  el.innerHTML=`<table><thead><tr>
+    <th>วันที่จอง</th><th>ห้อง</th><th>เวลา</th><th>ผู้จอง</th><th>หน่วยงาน</th><th>วัตถุประสงค์</th><th>สถานะ</th><th>จัดการ</th>
+  </tr></thead><tbody>${list.map(b=>`<tr>
+    <td>${fmtDate(b.date)}</td><td>${ROOMS[b.roomId]?.name||b.roomId}</td>
+    <td style="white-space:nowrap">${b.startTime}–${b.endTime}</td>
+    <td>${b.userName}</td><td>${b.userDept||'-'}</td><td>${b.purpose}</td>
+    <td><span class="badge ${badgeClass(b.status)}">${thaiStatus(b.status)}</span></td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-gray btn-sm" onclick="openDetail('${b.id}')">ดูข้อมูล</button>
+      ${b.status==='pending'?`<button class="btn btn-success btn-sm" onclick="quickApprove('${b.id}')">✓</button>
+      <button class="btn btn-danger btn-sm" onclick="quickReject('${b.id}')">✕</button>`:''}
+    </td></tr>`).join('')}</tbody></table>`;
+}
+
+async function quickApprove(id) {
+  await doUpdateStatus(id,'approved','');
+}
+async function quickReject(id) {
+  const note = prompt('ระบุเหตุผลที่ปฏิเสธ (ถ้ามี):') || '';
+  await doUpdateStatus(id,'rejected',note);
+}
+async function doUpdateStatus(id, status, adminNote) {
+  try {
+    showLoading('กำลังบันทึก...');
+    await callApi('updateBooking',{id,status,adminNote});
+    const idx = _adminBookings.findIndex(b=>b.id===id);
+    if(idx!==-1){_adminBookings[idx].status=status;_adminBookings[idx].adminNote=adminNote;}
+    hideLoading(); closeModal('modalDetail');
+    renderAdminStats(); renderAdminBookings();
+  } catch(e){ hideLoading(); alert('❌ '+e.message); }
+}
+async function openDetail(id) {
+  const b = _adminBookings.find(b=>b.id===id);
+  if(!b) return;
+  document.getElementById('detailContent').innerHTML=`
+    <div class="detail-row"><span class="detail-label">ชื่อการประชุม</span><span class="detail-value"><b>${b.purpose}</b></span></div>
+    <div class="detail-row"><span class="detail-label">ห้องประชุม</span><span class="detail-value">${ROOMS[b.roomId]?.name||b.roomId} (${ROOMS[b.roomId]?.floor||''})</span></div>
+    <div class="detail-row"><span class="detail-label">วันที่</span><span class="detail-value">${fmtDate(b.date)}</span></div>
+    <div class="detail-row"><span class="detail-label">เวลา</span><span class="detail-value">${b.startTime} – ${b.endTime}</span></div>
+    <div class="detail-row"><span class="detail-label">ผู้จอง</span><span class="detail-value">${b.userName}</span></div>
+    <div class="detail-row"><span class="detail-label">หน่วยงาน</span><span class="detail-value">${b.userDept||'-'}</span></div>
+    <div class="detail-row"><span class="detail-label">จำนวนผู้เข้าร่วม</span><span class="detail-value">${b.attendees} คน</span></div>
+    <div class="detail-row"><span class="detail-label">สถานะ</span><span class="detail-value"><span class="badge ${badgeClass(b.status)}">${thaiStatus(b.status)}</span></span></div>
+    <div class="detail-row"><span class="detail-label">หมายเหตุผู้จอง</span><span class="detail-value">${b.note||'-'}</span></div>
+    ${b.adminNote?`<div class="detail-row"><span class="detail-label">หมายเหตุผู้ดูแล</span><span class="detail-value" style="color:#dc2626">${b.adminNote}</span></div>`:''}
+    <div class="detail-row"><span class="detail-label">เวลาส่งคำขอ</span><span class="detail-value">${new Date(b.createdAt).toLocaleString('th-TH')}</span></div>`;
+  document.getElementById('adminNoteInput').value=b.adminNote||'';
+  document.getElementById('detailActions').innerHTML= b.status==='pending' ? `
+    <button class="btn btn-success" style="margin-top:0" onclick="doUpdateStatus('${b.id}','approved',document.getElementById('adminNoteInput').value)">✓ อนุมัติ</button>
+    <button class="btn btn-danger"  style="margin-top:0" onclick="doUpdateStatus('${b.id}','rejected',document.getElementById('adminNoteInput').value)">✕ ปฏิเสธ</button>
+    <button class="btn btn-gray"    style="margin-top:0" onclick="closeModal('modalDetail')">ปิด</button>` :
+    `<button class="btn btn-gray" style="margin-top:0" onclick="closeModal('modalDetail')">ปิด</button>`;
+  openModal('modalDetail');
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  if(API_URL) document.getElementById('settingsApiUrl').value = API_URL;
+  const sess = getSession();
+  if(sess?.role==='admin'){ enterAdminDash(); return; }
+  if(sess?.role==='user') { enterUserDash();  return; }
+  showView('view-welcome');
+});
+
+</script>
+</body>
+</html>
